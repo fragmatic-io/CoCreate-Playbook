@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Playbook Canvas & Agents
 
-## Getting Started
+Capture project context, craft prompts, and compare multiple LLMs to build better playbooks.
 
-First, run the development server:
+## Charter & Goals
+- Provide a structured “Playbook Canvas” to keep problem context, constraints, and decisions clear.
+- Let teams run a single prompt across primary + secondary LLMs, compare outputs, and capture extras.
+- Make enhanced answers repeatable and auditable via saved favorites and templates.
+- Stay privacy-safe: server-side LLM calls only, single OpenRouter key.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## License
+Apache License 2.0. See `LICENSE`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Contributors
+- Core dev: You (repo owner).  
+- Want to help? See **Contributing** below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
+- Next.js (App Router) + TypeScript
+- Tailwind CSS + shadcn/ui
+- Prisma ORM (SQLite by default; Postgres-ready)
+- OpenRouter via official OpenAI client (server-side only)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Quickstart
+1) Install deps  
+   ```bash
+   npm install
+   ```
+2) Env  
+   - Copy `.env.example` → `.env`  
+   - Set `OPENROUTER_API_KEY` (required)  
+   - `DATABASE_URL` defaults to `file:./dev.db`
+3) DB setup  
+   ```bash
+   npx prisma migrate dev --name init
+   node prisma/seed.js
+   ```
+   (If migrations are blocked, apply `prisma/migrations/0001_init` + `0002_favorite_answers` SQL manually, then seed.)
+4) Dev server  
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000`.
 
-## Learn More
+## Features
+- Projects landing page + progress snapshot
+- Canvas whiteboard: Problem/Context, Constraints, Examples, Solution Sketches, Questions/Risks, Decisions
+- Notes with statuses (includes OUT_OF_SCOPE)
+- Prompt generator with categories (Plan, Architecture, Tests, Critique, General) and templates
+- Multi-model runs (primary + secondaries), per-call status/duration, extra suggestions, enhancement pass
+- Favorites: save enhanced answers per project
+- Templates manager (`/templates`) and Model settings (`/settings/models`) with inline model test dialog
 
-To learn more about Next.js, take a look at the following resources:
+## OpenRouter usage
+- Single `OPENROUTER_API_KEY` for all calls, server-side only (`lib/openrouter.ts`, baseURL `https://openrouter.ai/api/v1`).
+- Seeded model defaults: `openai/gpt-5.1` (primary), `google/gemini-3-pro-preview`, `moonshotai/kimi-k2`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## To‑Do (✓ = done, ☐ = todo)
+- ✓ Canvas sections/notes CRUD
+- ✓ Prompt templates (Plan, Architecture, Tests, Critique, General)
+- ✓ Multi-model run with per-call status + extras + enhancement
+- ✓ Favorites for enhanced outputs
+- ✓ Model tester modal
+- ☐ Pagination/search for projects/templates
+- ☐ Export/import templates and favorites
+- ☐ Role-based access / auth plug-in
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Contributing
+- Fork, create a feature branch, add tests where reasonable, open a PR.
+- Please include context in PR descriptions and keep UI changes consistent with existing patterns.
+- Issues/ideas welcome via repo issues (bugs, feature requests, UX polish).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Community Standards
+- Be respectful and concise in issues/PRs.
+- Prefer privacy-friendly defaults; do not log API keys.

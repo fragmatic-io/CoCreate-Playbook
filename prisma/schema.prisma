@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ModelConfig {
+  id        String   @id @default(cuid())
+  label     String
+  modelId   String
+  role      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  projects       Project[]         @relation("PrimaryModel")
+  promptRuns     PromptRun[]
+  modelResponses ModelResponse[]
+  extraSources   ExtraSuggestion[]
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  name           String
+  description    String
+  primaryModelId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  primaryModel ModelConfig?     @relation("PrimaryModel", fields: [primaryModelId], references: [id])
+  sections     CanvasSection[]
+  templates    PromptTemplate[]
+  promptRuns   PromptRun[]
+  favorites    FavoriteAnswer[]
+}
+
+model CanvasSection {
+  id         String @id @default(cuid())
+  projectId  String
+  type       String
+  orderIndex Int
+
+  project Project      @relation(fields: [projectId], references: [id])
+  notes   CanvasNote[]
+
+  @@unique([projectId, type])
+}
+
+model CanvasNote {
+  id        String   @id @default(cuid())
+  sectionId String
+  text      String
+  status    String
+  tag       String?
+  createdAt DateTime @default(now())
+
+  section CanvasSection @relation(fields: [sectionId], references: [id])
+}
+
+model PromptTemplate {
+  id                   String  @id @default(cuid())
+  projectId            String?
+  name                 String
+  category             String
+  body                 String
+  isDefaultForCategory Boolean @default(false)
+
+  project    Project?    @relation(fields: [projectId], references: [id])
+  promptRuns PromptRun[]
+}
+
+model PromptRun {
+  id              String   @id @default(cuid())
+  projectId       String
+  templateId      String?
+  category        String
+  userPrompt      String
+  generatedPrompt String
+  primaryModelId  String
+  createdAt       DateTime @default(now())
+  enhancedContent String?
+
+  project      Project           @relation(fields: [projectId], references: [id])
+  template     PromptTemplate?   @relation(fields: [templateId], references: [id])
+  primaryModel ModelConfig       @relation(fields: [primaryModelId], references: [id])
+  responses    ModelResponse[]
+  extras       ExtraSuggestion[]
+  favorites    FavoriteAnswer[]
+}
+
+model ModelResponse {
+  id            String   @id @default(cuid())
+  promptRunId   String
+  modelConfigId String
+  role          String
+  content       String
+  createdAt     DateTime @default(now())
+
+  promptRun   PromptRun   @relation(fields: [promptRunId], references: [id])
+  modelConfig ModelConfig @relation(fields: [modelConfigId], references: [id])
+}
+
+model ExtraSuggestion {
+  id             String  @id @default(cuid())
+  promptRunId    String
+  sourceModelId  String
+  key            String
+  category       String
+  title          String
+  description    String
+  selectedByUser Boolean @default(false)
+  addedManually  Boolean @default(false)
+
+  promptRun   PromptRun   @relation(fields: [promptRunId], references: [id])
+  sourceModel ModelConfig @relation(fields: [sourceModelId], references: [id])
+}
+
+model FavoriteAnswer {
+  id          String   @id @default(cuid())
+  projectId   String
+  promptRunId String?
+  title       String
+  content     String
+  createdAt   DateTime @default(now())
+
+  project   Project   @relation(fields: [projectId], references: [id])
+  promptRun PromptRun? @relation(fields: [promptRunId], references: [id])
+}
