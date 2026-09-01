@@ -1,0 +1,38 @@
+name: Temporary Prospect Source Export
+
+on:
+  push:
+    branches:
+      - tmp-prospect-export-20260901
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download and validate public source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-delay 2 \
+            --output yc_funded_startups_2024_2025.csv \
+            https://raw.githubusercontent.com/Koushith/YC-startups/main/yc_funded_startups_2024_2025.csv
+          python - <<'PY'
+          import csv
+          p = 'yc_funded_startups_2024_2025.csv'
+          with open(p, encoding='utf-8-sig', newline='') as f:
+              rows = list(csv.DictReader(f))
+          assert len(rows) >= 500, f'Expected >=500 rows, found {len(rows)}'
+          print(f'validated_rows={len(rows)}')
+          PY
+      - name: Upload source file
+        uses: actions/upload-artifact@v4
+        with:
+          name: yc-prospect-source
+          path: yc_funded_startups_2024_2025.csv
+          if-no-files-found: error
+          retention-days: 2
